@@ -12,6 +12,7 @@ Please **do not redistribute**, and **do not use for any commercial purposes**.
 ---
 
 ### 🛠 Before Running The Tool:
+
 ```bash
 chmod +x installer.sh
 ./installer.sh
@@ -20,6 +21,9 @@ chmod +x installer.sh
 ---
 
 ### ▶️ HOW TO RUN
+
 ```bash
 python3 autorecon.py
 ```
+
+!!!
