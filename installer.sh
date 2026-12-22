@@ -16,21 +16,20 @@ echo "[+] Updating package lists..."
 apt update
 
 echo "[+] Installing essential tools..."
-apt install -y golang git python3 python3-pip feroxbuster nmap curl
+apt install -y golang git python3 python3-pip feroxbuster nmap curl dirb
 
 # Install Go-based recon tools
 echo "[+] Installing Subfinder..."
-go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+GOBIN=/usr/local/bin go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
 
 echo "[+] Installing HTTPX..."
-go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest
+GOBIN=/usr/local/bin go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest
 
 echo "[+] Installing FFUF..."
-go install -v github.com/ffuf/ffuf@latest
+GOBIN=/usr/local/bin go install -v github.com/ffuf/ffuf/v2@latest
 
-# Ensure Go binaries are in PATH
-export PATH=$PATH:$(go env GOPATH)/bin
-echo 'export PATH=$PATH:$(go env GOPATH)/bin' >> ~/.bashrc
+echo "[+] Installing waybackurls..."
+GOBIN=/usr/local/bin go install -v github.com/tomnomnom/waybackurls@latest
 
 # Python requirements (if any)
 if [ -f requirements.txt ]; then
@@ -40,17 +39,13 @@ else
   echo "[!] No requirements.txt found — skipping Python dependencies"
 fi
 
-# Create output directory if not exists
-echo "[+] Creating output directory..."
-mkdir -p output
-
 # Test installations
 echo "[+] Verifying installed tools..."
 which subfinder && subfinder -version
 which httpx && httpx -version
-which ffuf && ffuf -h | head -n 1
+which ffuf && ffuf -V
 which feroxbuster && feroxbuster -V
 
 echo -e "\n[✓] Setup complete! You can now run your toolkit with:"
-echo "    python3 main.py"
+echo "    python3 autorecon.py"
 

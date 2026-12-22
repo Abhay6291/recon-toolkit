@@ -15,7 +15,7 @@ Please **do not redistribute**, and **do not use for any commercial purposes**.
 
 ```bash
 chmod +x installer.sh
-./installer.sh
+sudo ./installer.sh
 ```
 
 ---

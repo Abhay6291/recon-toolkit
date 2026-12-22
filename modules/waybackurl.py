@@ -1,16 +1,9 @@
-import subprocess
-import time
-import os
+from modules.common import run
 
-def run_wayback(domain, output_path):
+
+def run_wayback(domain, run_dir):
     print(f"\n[+] Running waybackurls on {domain}")
-    
-    created_time = time.strftime("%Y-%m-%d_%H-%M")
-    wayback_dir = f"{output_path}/{created_time}"
-    os.makedirs(wayback_dir, exist_ok=True)
-
-    output_file = f"{wayback_dir}/wayback_{domain.replace('.', '_')}.txt"
-    cmd = f"echo {domain} | waybackurls > {output_file}"
-    
-    subprocess.run(cmd, shell=True)
-    print(f"\n[+] Waybackurls finished successfully. Results saved in: {output_file}")
+    output_file = f"{run_dir}/wayback.txt"
+    with open(output_file, "w") as out:
+        if run(["waybackurls"], input=domain + "\n", text=True, stdout=out):
+            print(f"\n[+] Waybackurls finished. Results: {output_file}")

@@ -1,21 +1,13 @@
-import subprocess
 import os
-import time
+
+from modules.common import run
 
 
-def run_httpx(input_file, output_path):
+def run_httpx(input_file, run_dir):
     print("\n[+] Running HTTPX for live hosts")
-    
-    if not os.path.exists(input_file):
+    live_file = os.path.join(run_dir, "live.txt")
+    if not os.path.isfile(input_file):
         print(f"[!] Input file not found: {input_file}")
-        return
-    
-    created_time = time.strftime("%Y-%m-%d_%H-%M")
-    httpx_dir = f"{output_path}/{created_time}"
-    os.makedirs(httpx_dir, exist_ok=True)
-
-    output_file = f"{httpx_dir}/httpx_live_hosts.txt"
-    cmd = f"httpx -l {input_file} -silent -o {output_file}"
-
-    subprocess.run(cmd, shell=True)
-    print(f"\n[+] HTTPX finished successfully. Results saved in: {output_file}")
+    elif run(["httpx", "-l", input_file, "-silent", "-o", live_file]):
+        print(f"\n[+] HTTPX finished. Live hosts: {live_file}")
+    return live_file

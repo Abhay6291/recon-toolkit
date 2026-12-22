@@ -1,19 +1,9 @@
-import subprocess
-import time
-import os
+from modules.common import run
 
-def run_subfinder(domain, output_path):
+
+def run_subfinder(domain, run_dir):
     print(f"\n[+] Running Subfinder on {domain}")
-    
-    created_time = time.strftime("%Y-%m-%d_%H-%M")
-    subf_dir = f"{output_path}/{created_time}"
-    os.makedirs(subf_dir, exist_ok=True)
-
-    output_file = f"{subf_dir}/subdomains.txt"
-    cmd = f"subfinder -d {domain} -silent -o {output_file}"
-    
-    subprocess.run(cmd, shell=True)
-    print(f"\n[+] Subfinder finished successfully. Results saved to: {output_file}")
-    
+    output_file = f"{run_dir}/subdomains.txt"
+    if run(["subfinder", "-d", domain, "-silent", "-o", output_file]):
+        print(f"\n[+] Subfinder finished. Results: {output_file}")
     return output_file
-

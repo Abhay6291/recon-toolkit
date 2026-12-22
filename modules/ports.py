@@ -1,32 +1,27 @@
-import subprocess
-import time
-import os
+import re
 
-def run_nmap(domain, output_path, scan_type):
-    print(f"\n[+] Running nmap on {domain}")
-    created_time = time.strftime("%Y-%m-%d_%H-%M")
-    nmap_dir = f"{output_path}/{created_time}"
-    os.makedirs(nmap_dir, exist_ok=True)  
-    
-    if scan_type == "1":
-        cmd = f"nmap -F -oN {nmap_dir}/nmap_fast.txt {domain}"
+from modules.common import run
 
-    elif scan_type == "2":
-        ports = input("Enter specific ports (e.g., 80,443 or 22-100): ").strip() 
-        cmd = f"nmap -p {ports} {domain} -oN {nmap_dir}/nmap_specific_ports.txt"
 
-    elif scan_type == "3":
-        cmd = f"nmap -p 1-65535 {domain} -oN {nmap_dir}/nmap_all_ports.txt"
-
-    elif scan_type == "4":
-        cmd = f"nmap --top-ports 100 {domain} -oN {nmap_dir}/nmap_top_ports.txt" 
-
-    elif scan_type == "5":
-        cmd = f"nmap -A {domain} -oN {nmap_dir}/nmap_aggressive_scan.txt"
-
-    else:
-        print("Invalid scan type selected.")
+def run_nmap(domain, run_dir, scan_type):
+    scans = {
+        "1": (["-F"], "fast"),
+        "3": (["-p", "1-65535"], "all_ports"),
+        "4": (["--top-ports", "100"], "top_ports"),
+        "5": (["-A"], "aggressive"),
+    }
+    if scan_type == "2":
+        ports = input("Enter specific ports (e.g., 80,443 or 22-100): ").strip()
+        if not re.fullmatch(r"[0-9][0-9,-]*", ports):
+            print("[!] Invalid port list")
+            return
+        scans["2"] = (["-p", ports], "specific_ports")
+    if scan_type not in scans:
+        print("[!] Invalid scan type selected")
         return
 
-    subprocess.run(cmd, shell=True)
-    print(f"\n[+] Nmap scan finished successfully. Results saved in: {nmap_dir}")
+    options, label = scans[scan_type]
+    output_file = f"{run_dir}/nmap_{label}.txt"
+    print(f"\n[+] Running nmap on {domain}")
+    if run(["nmap", *options, "-oN", output_file, domain]):
+        print(f"\n[+] Nmap finished. Results: {output_file}")
